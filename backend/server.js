@@ -3,6 +3,7 @@ import dns from "node:dns";
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 import express from "express";
+import cors from "cors";
 import { connectDB } from "./db.js";
 import listingRoutes from "./routes/listingRoutes.js";
 
@@ -19,11 +20,18 @@ app.use((req, res, next) => {
 // Read JSON request bodies
 app.use(express.json());
 
+// Let our React app, on another port, read our answers
+app.use(cors());
 
 // ========== ROUTES ==========
 
 app.get("/", (req, res) => {
     res.send("Welcome to ebd bn'b");
+});
+
+// Is the API up? Every project has this route
+app.get("/api/health", (req, res) => {
+    res.json({ status: "ok" });
 });
 
 app.use("/api/listings", listingRoutes);
